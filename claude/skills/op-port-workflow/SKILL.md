@@ -118,6 +118,8 @@ pipeline, not once per method; finding them on one method is cheapest.
 component status (runs / test passes / untested / parked + why), the deviations, open questions,
 what the full run will need (datasets, hardware, time estimates), usage totals. Add a memory entry
 pointing to it. Stop; full data and full runs come later with the user.
+Later, after a full run and only when the user asks: compare with the paper's results in a
+script-rendered HTML report (skill `reproduction-report`); `REPORT.md` stays the port's status report.
 
 ## Loop mode (self-paced `/loop`)
 - One iteration = read `STATUS.md` → do the next step (or a few small ones) → update `STATUS.md`

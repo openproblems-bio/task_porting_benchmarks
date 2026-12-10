@@ -10,6 +10,7 @@ general know-how is in the project skills; load them before acting:
 | `paper-intake` | the question round on the paper (phase 0) |
 | `op-platform-reference` | OP task template, viash, Nextflow, containers, R/Python interop, LaminDB |
 | `data-and-ground-truth-checks` | ground-truth design, test data, the pre-run dataset check |
+| `reproduction-report` | later, on request: script-rendered report comparing a full run with the paper's results |
 
 ## Phases (stop at the end of phase 4)
 

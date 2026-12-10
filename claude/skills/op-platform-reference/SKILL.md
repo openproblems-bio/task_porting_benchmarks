@@ -111,8 +111,14 @@ containing time + mem + cpu.
   - CRAN: current binary first (deps via r2u), then `remotes::install_version(pkg, ver, upgrade = "never")`.
   - Bioconductor: `bioc: [pkg]` for deps, then `remotes::install_url(<bioc src tarball>, upgrade =
     "never", dependencies = FALSE)`; add imports the old version needs.
-  - Old Python stacks: a separate conda env in the image, the tool called via subprocess from a
-    modern-Python wrapper that reads/writes zarr. No versions in the paper → last releases that
+  - Old Python stacks: a separate env in the image (uv venv with the original Python), the tool
+    called via subprocess from a modern-Python wrapper that reads/writes zarr. Pin it exactly:
+    turn every pip pin of the original env file into a constraints file, `uv pip compile` the
+    top-level packages against it (`--python-version`, torch index for the CUDA build) into a
+    `requirements.lock` in the component, list it under `resources:` (needed in the build
+    context) and install it with docker setup `copy: ["requirements.lock /opt/x.lock"]` +
+    `uv pip install --no-deps -r /opt/x.lock`. A torch pin whose CUDA build lacks the GPU's
+    kernels: same torch release, newer CUDA build (`forced`, logged). No versions in the paper → last releases that
     support that Python at the tool's release date; log it.
   - Packages removed from CRAN can block an exact pin: closest installable version, logged.
 - GPU: check inside the container that the framework has kernels for the GPU
