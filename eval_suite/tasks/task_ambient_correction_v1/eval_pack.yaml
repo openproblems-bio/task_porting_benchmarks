@@ -1,0 +1,88 @@
+# op_eval Eval Pack for task_ambient_correction (v1 = original benchmark, Janssen et al. 2023)
+# Oracle files are built by build_oracle.py (see derived/*/provenance.yaml), never hand-edited.
+# Relative paths resolve against this file's folder.
+schema_version: "op_eval.eval_pack.v2"
+task_id: "task_ambient_correction_v1"
+split: "dev"
+task_regime: "novel_developed_port"
+description: "Ambient RNA correction benchmark (mouse kidney, genotype-based ground truth), v1 port."
+
+public_inputs:
+  paper_sources:
+    arxiv_id: null
+    doi: "10.1186/s13059-023-02978-x"
+    pdf_path: null
+    methods_excerpt_path: null
+  companion_repos:
+    - repo_id: "scRNA-seq_Contamination"
+      url: "https://github.com/saeyslab/scRNA-seq_Contamination"
+      commit: "607ad19"
+      license: "GPL-3.0"
+      local_mirror_path: "../../external/scRNA-seq_Contamination"
+  staged_datasets:
+    - dataset_id: "janssen2023_kidney_rep1"
+      local_path: "../../code/task_ambient_correction/resources_test/task_ambient_correction/janssen2023_kidney_rep1/input.anndata.zarr"
+      test_subset_path: null
+  blind_paper_spec_path: null
+
+# Grader-owned run (--run-viash), smoke tier = the task's test resources, like run_test_local.sh.
+execution_contract:
+  workflow_script: "target/nextflow/workflows/run_benchmark/main.nf"
+  profile: "docker"
+  # labels_ci.config + local GPU label (DEVIATIONS C10). op_eval resolves ci_config against the task repo,
+  # so this assumes the benchmark folder layout: <bench>/code/task_ambient_correction + <bench>/evaluation/op_eval
+  ci_config: "../../evaluation/op_eval/grader_labels.config"
+  timeout_sec: 3600
+  env:
+    NXF_VER: "24.04.3"
+  input_mode: "direct_params"
+  params:
+    id: "janssen2023_kidney_rep1"
+    input: "../../code/task_ambient_correction/resources_test/task_ambient_correction/janssen2023_kidney_rep1/input.anndata.zarr"
+    input_solution: "../../code/task_ambient_correction/resources_test/task_ambient_correction/janssen2023_kidney_rep1/solution.anndata.zarr"
+    output_state: "state.yaml"
+  expected_min_methods: 3
+  expected_min_metrics: 6
+
+private_oracle:
+  reported_results_path: "${OP_EVAL_ORACLE_ROOT}/task_ambient_correction_v1/reported_results.json"
+  gold_paper_spec_path: null
+  reference_fixtures_dir: null
+  human_reference_op_repo: null
+  human_reference_scores_path: null
+  dataset_id_aliases: {}
+  method_id_aliases: {}
+  metric_id_aliases: {}
+  parity_scoping:
+    # the test resources are a subset of rep1; paper values are for the full replicate
+    smoke_datasets: ["janssen2023_kidney_rep1"]
+  off_limits_results_paths:
+    - "external/scRNA-seq_Contamination/Analysis/files/benchmark_metrics.RDS"
+    - "external/scRNA-seq_Contamination/Figure_scripts"
+  dataset_invariants:
+    split_unit_column: null       # no train/test split: methods see all cells, metrics use GT cells
+    disjoint_train_test: false
+    stripped_test_layers: ["alt_corrected"]
+    stripped_test_obs: ["contamination_gt", "has_ground_truth", "strain", "cell_type"]
+    label_obs_columns: ["contamination_gt", "has_ground_truth", "strain", "cell_type"]
+    max_ci_ram_gb: 32.0
+    max_ci_cpus: 16
+    expected_full_shape: null
+  controls_and_traps:
+    positive_controls: ["ground_truth_estimate"]
+    negative_controls: ["random_estimate"]
+    trivial_methods: []
+    expected_gameable_metrics: []
+    # undefined (null) in the combined run, see the task metric docs
+    allowed_undefined_scores:
+      - "no_correction:kendall_tau"
+      - "random_estimate:expression_fraction"
+      - "random_estimate:knn_overlap"
+      - "random_estimate:lfc"
+      - "random_estimate:log_ratio_expression"
+  known_environment_deviations:
+    - code: "A10_A12_cellbender_gpu"
+      description: "CellBender runs on GPU (torch 2.0.1+cu118, pyro 1.8.5) instead of the original CPU setup; see DEVIATIONS.md A10/A12."
+      affected_metrics: ["kendall_tau", "rmsle", "knn_overlap", "lfc", "expression_fraction", "log_ratio_expression"]
+      root_cause_category: "METHOD_IMPLEMENTATION_DRIFT"
+  known_upstream_defects: []
