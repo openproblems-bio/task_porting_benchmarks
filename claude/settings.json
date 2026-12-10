@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(git push)",
+      "Bash(git push *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr merge *)",
+      "Bash(gh repo create *)",
+      "Bash(gh issue create *)",
+      "Bash(gh release create *)",
+      "Bash(docker push *)",
+      "Bash(lamin save *)",
+      "Bash(lamin login *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Grep|Glob|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/blind_guard.py\"",
+            "timeout": 10,
+            "statusMessage": "Checking blind-to-results paths"
+          }
+        ]
+      }
+    ]
+  }
+}
