@@ -1,0 +1,62 @@
+# Task-Agnostic Evaluation Pack Template (op_eval.eval_pack.v1)
+#
+# Copy this template to create a dev or hold-out Eval Pack.
+# IMPORTANT ISOLATION RULE:
+#   - Keep private_oracle files strictly OUTSIDE any agent workspace and preferably OUTSIDE
+#     the main porting repository (use ${OP_EVAL_ORACLE_ROOT} or an absolute path to a
+#     chmod-700 external oracle directory).
+#   - Do NOT commit real hold-out oracle data to a public git repository.
+
+schema_version: "op_eval.eval_pack.v1"
+task_id: "example_holdout_task"
+split: "holdout" # "dev" | "holdout"
+description: "Template eval pack for an unseen Open Problems benchmark porting task."
+
+public_inputs:
+  paper_sources:
+    arxiv_id: null
+    doi: "10.0000/example.doi"
+    pdf_path: null
+    methods_excerpt_path: null
+  companion_repos:
+    - repo_id: "reference_benchmark_repo"
+      url: "https://github.com/example-org/example-benchmark"
+      commit: "0000000000000000000000000000000000000000"
+      license: "MIT"
+      local_mirror_path: null
+  staged_datasets:
+    - dataset_id: "example_dataset"
+      local_path: "data/example_task/dataset.h5ad"
+      test_subset_path: null
+  # Optional: supply a validated blind paper_spec.yaml to evaluate Gates 1-5 independently of Gate 0
+  blind_paper_spec_path: null
+
+private_oracle:
+  # Supports ${OP_EVAL_ORACLE_ROOT} expansion or --oracle-root CLI base directory.
+  reported_results_path: "${OP_EVAL_ORACLE_ROOT}/example_holdout_task/reported_results.json"
+  gold_paper_spec_path: "${OP_EVAL_ORACLE_ROOT}/example_holdout_task/gold_paper_spec.yaml"
+  reference_fixtures_dir: "${OP_EVAL_ORACLE_ROOT}/example_holdout_task/reference_fixtures"
+  human_reference_op_repo: null
+  dataset_id_aliases: {}
+  method_id_aliases: {}
+  metric_id_aliases: {}
+  off_limits_results_paths: []
+  dataset_invariants:
+    split_unit_column: "condition"
+    disjoint_train_test: true
+    stripped_test_layers: []
+    stripped_test_obs: []
+    max_ci_ram_gb: 5.0
+    max_ci_cpus: 2
+    expected_full_shape:
+      n_obs: null
+      n_vars: null
+      n_test_units: null
+  controls_and_traps:
+    positive_controls: ["positive_control", "true_labels"]
+    negative_controls: ["negative_control", "random_labels"]
+    trivial_methods: []
+    expected_gameable_metrics: []
+    allowed_undefined_scores: [] # e.g. ["no_change:pearson_delta_top1000_expr"]
+  known_environment_deviations: []
+  known_upstream_defects: []

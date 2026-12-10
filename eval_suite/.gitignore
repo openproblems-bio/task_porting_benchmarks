@@ -1,0 +1,15 @@
+# Python environments, caches, and build artifacts
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.ruff_cache/
+
+# Local evaluation runs, results, and private oracle staging
+eval_runs/
+eval_results/
+private_oracles/
+
+# OS metadata
+.DS_Store
