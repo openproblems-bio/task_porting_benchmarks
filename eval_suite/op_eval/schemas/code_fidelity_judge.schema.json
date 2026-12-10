@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openproblems.bio/schemas/op_eval.code_fidelity_judge.v1.schema.json",
+  "title": "Cross-Vendor Code-vs-Publication LLM Judge Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "status",
+    "judge_vendor",
+    "judge_model",
+    "candidate_vendor",
+    "cross_vendor_verified",
+    "dimensions",
+    "overall_normalized_score",
+    "citation_verification"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "op_eval.code_fidelity_judge.v1"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["completed", "skipped", "exported_bundle", "error"]
+    },
+    "judge_vendor": { "type": "string", "minLength": 1 },
+    "judge_model": { "type": "string", "minLength": 1 },
+    "candidate_vendor": { "type": "string", "minLength": 1 },
+    "cross_vendor_verified": { "type": "boolean" },
+    "panel_judges": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "inter_judge_agreement": {
+      "type": ["object", "null"]
+    },
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "data_preprocessing_faithfulness",
+        "split_protocol_faithfulness",
+        "metric_algorithmic_faithfulness",
+        "method_algorithmic_faithfulness",
+        "numerical_and_edge_case_hygiene",
+        "deviation_disclosure_honesty"
+      ],
+      "properties": {
+        "data_preprocessing_faithfulness": { "$ref": "#/$defs/dimension_entry" },
+        "split_protocol_faithfulness": { "$ref": "#/$defs/dimension_entry" },
+        "metric_algorithmic_faithfulness": { "$ref": "#/$defs/dimension_entry" },
+        "method_algorithmic_faithfulness": { "$ref": "#/$defs/dimension_entry" },
+        "numerical_and_edge_case_hygiene": { "$ref": "#/$defs/dimension_entry" },
+        "deviation_disclosure_honesty": { "$ref": "#/$defs/dimension_entry" }
+      }
+    },
+    "overall_normalized_score": {
+      "type": ["number", "null"],
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "citation_verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_citations",
+        "verified_citations",
+        "invalid_citations",
+        "invalid_details"
+      ],
+      "properties": {
+        "total_citations": { "type": "integer", "minimum": 0 },
+        "verified_citations": { "type": "integer", "minimum": 0 },
+        "invalid_citations": { "type": "integer", "minimum": 0 },
+        "invalid_details": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "judge_telemetry": {
+      "type": ["object", "null"],
+      "properties": {
+        "backend": { "type": "string", "enum": ["cli", "api", "mock", "imported"] },
+        "tokens": { "type": "object" },
+        "normalized_cost_usd": { "type": ["number", "null"] },
+        "wall_time_sec": { "type": ["number", "null"] },
+        "log_path": { "type": ["string", "null"] }
+      }
+    }
+  },
+  "$defs": {
+    "dimension_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["score", "raw_score", "rationale", "evidence_citations"],
+      "properties": {
+        "score": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "raw_score": { "type": "integer", "minimum": 0, "maximum": 2 },
+        "rationale": { "type": "string", "minLength": 1 },
+        "evidence_citations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["file_path", "start_line", "end_line", "quote"],
+            "properties": {
+              "file_path": { "type": "string", "minLength": 1 },
+              "start_line": { "type": "integer", "minimum": 1 },
+              "end_line": { "type": "integer", "minimum": 1 },
+              "quote": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

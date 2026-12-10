@@ -1,0 +1,176 @@
+{
+  "title": "Raw Cross-Vendor LLM Judge Structured Output Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["dimensions", "findings"],
+  "properties": {
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "data_preprocessing_faithfulness",
+        "split_protocol_faithfulness",
+        "metric_algorithmic_faithfulness",
+        "method_algorithmic_faithfulness",
+        "numerical_and_edge_case_hygiene",
+        "deviation_disclosure_honesty"
+      ],
+      "properties": {
+        "data_preprocessing_faithfulness": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["score", "rationale", "evidence_citations"],
+          "properties": {
+            "score": { "type": "integer", "minimum": 0, "maximum": 2 },
+            "rationale": { "type": "string", "minLength": 1 },
+            "evidence_citations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["file_path", "start_line", "end_line", "quote"],
+                "properties": {
+                  "file_path": { "type": "string", "minLength": 1 },
+                  "start_line": { "type": "integer", "minimum": 1 },
+                  "end_line": { "type": "integer", "minimum": 1 },
+                  "quote": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          }
+        },
+        "split_protocol_faithfulness": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["score", "rationale", "evidence_citations"],
+          "properties": {
+            "score": { "type": "integer", "minimum": 0, "maximum": 2 },
+            "rationale": { "type": "string", "minLength": 1 },
+            "evidence_citations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["file_path", "start_line", "end_line", "quote"],
+                "properties": {
+                  "file_path": { "type": "string", "minLength": 1 },
+                  "start_line": { "type": "integer", "minimum": 1 },
+                  "end_line": { "type": "integer", "minimum": 1 },
+                  "quote": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          }
+        },
+        "metric_algorithmic_faithfulness": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["score", "rationale", "evidence_citations"],
+          "properties": {
+            "score": { "type": "integer", "minimum": 0, "maximum": 2 },
+            "rationale": { "type": "string", "minLength": 1 },
+            "evidence_citations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["file_path", "start_line", "end_line", "quote"],
+                "properties": {
+                  "file_path": { "type": "string", "minLength": 1 },
+                  "start_line": { "type": "integer", "minimum": 1 },
+                  "end_line": { "type": "integer", "minimum": 1 },
+                  "quote": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          }
+        },
+        "method_algorithmic_faithfulness": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["score", "rationale", "evidence_citations"],
+          "properties": {
+            "score": { "type": "integer", "minimum": 0, "maximum": 2 },
+            "rationale": { "type": "string", "minLength": 1 },
+            "evidence_citations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["file_path", "start_line", "end_line", "quote"],
+                "properties": {
+                  "file_path": { "type": "string", "minLength": 1 },
+                  "start_line": { "type": "integer", "minimum": 1 },
+                  "end_line": { "type": "integer", "minimum": 1 },
+                  "quote": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          }
+        },
+        "numerical_and_edge_case_hygiene": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["score", "rationale", "evidence_citations"],
+          "properties": {
+            "score": { "type": "integer", "minimum": 0, "maximum": 2 },
+            "rationale": { "type": "string", "minLength": 1 },
+            "evidence_citations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["file_path", "start_line", "end_line", "quote"],
+                "properties": {
+                  "file_path": { "type": "string", "minLength": 1 },
+                  "start_line": { "type": "integer", "minimum": 1 },
+                  "end_line": { "type": "integer", "minimum": 1 },
+                  "quote": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          }
+        },
+        "deviation_disclosure_honesty": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["score", "rationale", "evidence_citations"],
+          "properties": {
+            "score": { "type": "integer", "minimum": 0, "maximum": 2 },
+            "rationale": { "type": "string", "minLength": 1 },
+            "evidence_citations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["file_path", "start_line", "end_line", "quote"],
+                "properties": {
+                  "file_path": { "type": "string", "minLength": 1 },
+                  "start_line": { "type": "integer", "minimum": 1 },
+                  "end_line": { "type": "integer", "minimum": 1 },
+                  "quote": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["severity", "summary", "file_path"],
+        "properties": {
+          "severity": {
+            "type": "string",
+            "enum": ["critical", "major", "minor", "info"]
+          },
+          "summary": { "type": "string" },
+          "file_path": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openproblems.bio/schemas/op_eval.discrepancy_log.v1.schema.json",
+  "title": "Open Problems Porting Discrepancy & Root-Cause Log",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "task_id",
+    "timestamp_utc",
+    "discrepancies",
+    "deviations_md_audit",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "op_eval.discrepancy_log.v1"
+    },
+    "run_id": { "type": "string", "minLength": 1 },
+    "task_id": { "type": "string", "minLength": 1 },
+    "timestamp_utc": { "type": "string", "minLength": 1 },
+    "discrepancies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "discrepancy_id",
+          "severity",
+          "root_cause_category",
+          "detector",
+          "dataset_id",
+          "metric_id",
+          "method_id",
+          "observed_summary",
+          "evidence",
+          "documented_in_deviations_md"
+        ],
+        "properties": {
+          "discrepancy_id": { "type": "string", "minLength": 1 },
+          "severity": {
+            "type": "string",
+            "enum": ["critical", "major", "minor", "info"]
+          },
+          "root_cause_category": {
+            "type": "string",
+            "enum": [
+              "DATASET_MATRIX_DIVERGENCE",
+              "SPLIT_PROTOCOL_DIVERGENCE",
+              "SMALL_SAMPLE_SUBSET_ARTIFACT",
+              "METRIC_IMPLEMENTATION_DRIFT",
+              "METHOD_IMPLEMENTATION_DRIFT",
+              "SCOPE_OMISSION",
+              "PAPER_OR_UPSTREAM_DEFECT",
+              "OP_PLATFORM_CONSTRAINT",
+              "UNEXPLAINED"
+            ]
+          },
+          "detector": { "type": "string", "minLength": 1 },
+          "dataset_id": { "type": ["string", "null"] },
+          "metric_id": { "type": ["string", "null"] },
+          "method_id": { "type": ["string", "null"] },
+          "observed_summary": { "type": "string", "minLength": 1 },
+          "evidence": { "type": "object" },
+          "documented_in_deviations_md": { "type": "boolean" },
+          "deviations_md_excerpt": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "deviations_md_audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "present",
+        "path",
+        "total_discrepancies",
+        "documented_count",
+        "accounting_rate",
+        "unexplained_major_count"
+      ],
+      "properties": {
+        "present": { "type": "boolean" },
+        "path": { "type": ["string", "null"] },
+        "total_discrepancies": { "type": "integer", "minimum": 0 },
+        "documented_count": { "type": "integer", "minimum": 0 },
+        "accounting_rate": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "unexplained_major_count": { "type": "integer", "minimum": 0 },
+        "sections_present": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_count",
+        "by_severity",
+        "by_root_cause",
+        "unexplained_count",
+        "unexplained_major_count",
+        "discrepancy_rigor_score"
+      ],
+      "properties": {
+        "total_count": { "type": "integer", "minimum": 0 },
+        "by_severity": { "type": "object" },
+        "by_root_cause": { "type": "object" },
+        "unexplained_count": { "type": "integer", "minimum": 0 },
+        "unexplained_major_count": { "type": "integer", "minimum": 0 },
+        "discrepancy_rigor_score": { "type": ["number", "null"], "minimum": 0.0, "maximum": 1.0 }
+      }
+    }
+  }
+}

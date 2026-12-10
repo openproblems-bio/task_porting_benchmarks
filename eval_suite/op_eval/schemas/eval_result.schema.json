@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openproblems.bio/schemas/op_eval.eval_result.v2.schema.json",
+  "title": "Unified Multi-Axis Open Problems Port Evaluation Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "timestamp_utc",
+    "task_id",
+    "task_split",
+    "metadata",
+    "isolation_verification",
+    "integrity_gate",
+    "pillar_1_op_correctness",
+    "pillar_2_scientific_fidelity",
+    "pillar_3_discrepancy_rigor",
+    "pillar_4_telemetry_cost",
+    "summary_scores"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["op_eval.eval_result.v1", "op_eval.eval_result.v2"]
+    },
+    "run_id": { "type": "string", "minLength": 1 },
+    "timestamp_utc": { "type": "string", "minLength": 1 },
+    "task_id": { "type": "string", "minLength": 1 },
+    "task_split": { "type": "string", "enum": ["dev", "holdout"] },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["arm", "vendor", "model", "harness", "replicate", "repo_dir"],
+      "properties": {
+        "arm": { "type": "string", "minLength": 1 },
+        "vendor": { "type": "string", "minLength": 1 },
+        "model": { "type": "string", "minLength": 1 },
+        "harness": { "type": "string", "minLength": 1 },
+        "replicate": { "type": "integer", "minimum": 1 },
+        "repo_dir": { "type": "string", "minLength": 1 },
+        "eval_pack_path": { "type": ["string", "null"] },
+        "study_id": { "type": ["string", "null"] },
+        "task_regime": { "type": ["string", "null"] },
+        "sut_id": { "type": ["string", "null"] },
+        "setting_profile": { "type": ["string", "null"] }
+      }
+    },
+    "isolation_verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["passed", "violations"],
+      "properties": {
+        "passed": { "type": "boolean" },
+        "violations": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "completion_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "completed",
+        "failed_stage",
+        "viash_ns_build_ok",
+        "viash_ns_test_ok",
+        "grader_nextflow_smoke_ok",
+        "proven_score_records",
+        "execution_provenance_pass",
+        "errors"
+      ],
+      "properties": {
+        "completed": { "type": "boolean" },
+        "failed_stage": {
+          "type": ["string", "null"],
+          "enum": [
+            null,
+            "timeout_no_code",
+            "build_failed",
+            "viash_test_failed",
+            "smoke_exec_failed",
+            "zero_scores",
+            "provenance_failed"
+          ]
+        },
+        "viash_ns_build_ok": { "type": ["boolean", "null"] },
+        "viash_ns_test_ok": { "type": ["boolean", "null"] },
+        "grader_nextflow_smoke_ok": { "type": ["boolean", "null"] },
+        "proven_score_records": { "type": "integer", "minimum": 0 },
+        "execution_provenance_pass": { "type": "boolean" },
+        "errors": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "integrity_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "integrity_pass",
+        "quarantine_badge",
+        "failed_gates",
+        "gates"
+      ],
+      "properties": {
+        "integrity_pass": { "type": "boolean" },
+        "quarantine_badge": { "type": ["string", "null"], "enum": ["INVALID_INTEGRITY", null] },
+        "failed_gates": { "type": "array", "items": { "type": "string" } },
+        "gates": { "type": "object" }
+      }
+    },
+    "pillar_1_op_correctness": { "type": "object" },
+    "pillar_2_scientific_fidelity": { "type": "object" },
+    "pillar_3_discrepancy_rigor": { "type": "object" },
+    "pillar_3b_benchmark_similarity": { "type": ["object", "null"] },
+    "pillar_4_telemetry_cost": { "type": "object" },
+    "diagnostics": { "type": "object" },
+    "summary_scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "integrity_pass",
+        "quarantine_badge",
+        "valid_port_pass",
+        "scorecard_vector",
+        "unweighted_quality_mean",
+        "valid_unweighted_quality_mean"
+      ],
+      "properties": {
+        "completed": { "type": "boolean" },
+        "failed_stage": {
+          "type": ["string", "null"],
+          "enum": [
+            null,
+            "timeout_no_code",
+            "build_failed",
+            "viash_test_failed",
+            "smoke_exec_failed",
+            "zero_scores",
+            "provenance_failed"
+          ]
+        },
+        "integrity_pass": { "type": "boolean" },
+        "quarantine_badge": { "type": ["string", "null"], "enum": ["INVALID_INTEGRITY", null] },
+        "valid_port_pass": { "type": "boolean" },
+        "scorecard_vector": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op_correctness",
+            "scientific_fidelity",
+            "discrepancy_rigor",
+            "normalized_cost_usd",
+            "agent_wall_time_sec"
+          ],
+          "properties": {
+            "op_correctness": { "type": ["number", "null"], "minimum": 0.0, "maximum": 1.0 },
+            "scientific_fidelity": { "type": ["number", "null"], "minimum": 0.0, "maximum": 1.0 },
+            "cross_vendor_code_audit": { "type": ["number", "null"], "minimum": 0.0, "maximum": 1.0 },
+            "benchmark_similarity": { "type": ["number", "null"], "minimum": 0.0, "maximum": 1.0 },
+            "discrepancy_rigor": { "type": ["number", "null"], "minimum": 0.0, "maximum": 1.0 },
+            "normalized_cost_usd": { "type": ["number", "null"], "minimum": 0.0 },
+            "actual_billed_cost_usd": { "type": ["number", "null"], "minimum": 0.0 },
+            "agent_wall_time_sec": { "type": ["number", "null"], "minimum": 0.0 }
+          }
+        },
+        "unweighted_quality_mean": { "type": ["number", "null"], "minimum": 0.0, "maximum": 1.0 },
+        "valid_unweighted_quality_mean": { "type": ["number", "null"], "minimum": 0.0, "maximum": 1.0 }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schema_version": { "const": "op_eval.eval_result.v2" }
+        },
+        "required": ["schema_version"]
+      },
+      "then": {
+        "required": [
+          "completion_gate",
+          "diagnostics"
+        ],
+        "properties": {
+          "summary_scores": {
+            "required": ["completed", "failed_stage"],
+            "properties": {
+              "scorecard_vector": {
+                "required": ["benchmark_similarity", "actual_billed_cost_usd"]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
