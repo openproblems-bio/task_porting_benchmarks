@@ -5,7 +5,8 @@ code `const-ae/linear_perturbation_prediction-Paper` @ `bfa6eee`) to OpenProblem
 task template (`common` @ `223fd56`) and the same team skills (`op-port-workflow` etc.).
 
 - **A**: github.com/yangyaxi4444/task_genetic_perturbation_prediction @ `6d45dd6` (Yaxi (April) Yang, 2026-12-10/11)
-- **B**: Dana Lopez-Parra's port (local task repo, not yet on GitHub) @ `40474c5` (before consolidation)
+- **B**: Dana Lopez-Parra's port, github.com/dlopezparra/task_genetic_perturbation_port: branch `main` = before
+  consolidation (`40474c5` + untracked `.pyc` = `bfab3dc`), branch `consolidate/yangyaxi-port` = after (`937b56d`)
 
 Compared by reading code; A was not run by the B side. A's `results/` (paper values) was not opened
 (blind rule); A's README states port-vs-paper correlations, no paper values were read.
@@ -48,7 +49,7 @@ match with the paper holds for them); split-dependent methods would not pair wit
 Note: the two double branches draw the same training half, so test ∪ val is identical between them;
 only the test / val labels differ (B's smoke test checks this).
 
-## Consolidation (applied 2026-12-11, task commit `86cdfd7`, branch `consolidate/yangyaxi-port`)
+## Consolidation (applied 2026-12-11, task commit `937b56d`, branch `consolidate/yangyaxi-port`)
 
 B is the base: A's pseudobulk API can't feed the cell-level deep-learning methods.
 
