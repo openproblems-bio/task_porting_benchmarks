@@ -29,6 +29,11 @@ description: Question checklist for the start of a benchmark port - read the pap
 
 **Methods**
 - Original versions/containers available? Which methods need a GPU? Pin paper versions or use current?
+- Pretrained weights per method: public scriptable link (figshare, HF, single Drive file), or
+  login/folder share/WeChat drive/"on request", or a separate model licence? Those need the
+  user (download by hand or park); ask now, not when the method is reached.
+- Methods that use held-out data, run only on some datasets, or depend on another method's
+  outputs/caches (found in the code reading): reproduce or fix?
 - Methods' inputs: anything that could leak ground truth (labels, annotations stored with the data)?
 
 **Metrics and controls**
@@ -60,6 +65,7 @@ continue. The user reviews them at the check-in (`decisions.py checkin`).
 | Test data | small subset of the original's public data (seeded); simulate only if none downloads |
 | Versions | the original's pinned versions (environment files, paper); unpinned → last release before the paper's code commit; GPU incompatibility → minimal bump (`forced`) |
 | Leaks in the original | reproduce, flag ⚠, optional input only for the flagged methods (`faithful`) |
+| Weights not downloadable by script / separate licence | blocker in QUESTIONS (never automatic); port the other methods |
 | Expensive / external metrics | keep if public and runs on the test data, else park as blocker |
 | Controls | the original's + standard OP positive/negative so every metric is defined |
 | Machine | what `check_machine.sh` finds; test data only |

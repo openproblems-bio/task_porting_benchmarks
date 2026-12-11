@@ -43,6 +43,13 @@ The ground truth (GT) is where a port most often goes silently wrong. "Is the GT
   sample across the whole distribution. Scores on test data validate the pipeline only.
 - If someone else builds datasets for you, write them a standalone spec (slots, types, meanings,
   recipes, invariants) with a checker script, and run the checker on what comes back.
+- **Splits must be the original's.** Use the same source file as the paper's figures (not a
+  similar public version), apply every filter the original applies *before* splitting (often
+  hidden in a library loader, e.g. a `load()` that drops items missing from a reference), keep
+  the raw item names the split code sorts or hashes, and port the seeding exactly. Verify with a
+  script that runs the original split code on the same input and compares held-out sets and
+  labels (exit 1 on any difference). *Why:* a different held-out set makes every per-item
+  comparison with the paper impossible, without any error.
 
 ## 4. The pre-run dataset check (small and meaningful; `scripts/checklib.py`)
 - One PASS/WARN/FAIL line per check, **grouped by the component that would break** (processor,

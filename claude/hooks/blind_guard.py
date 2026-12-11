@@ -14,7 +14,7 @@ import re
 import shlex
 import sys
 
-root = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+root = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 try:
     lines = open(os.path.join(root, ".claude", "blind_paths.txt")).read().splitlines()
 except FileNotFoundError:

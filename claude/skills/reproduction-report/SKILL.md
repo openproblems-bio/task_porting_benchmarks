@@ -13,6 +13,12 @@ scripts from the result files**; nobody types or edits a value. Rerun it after e
   porting is done blind to results. If `.claude/blind_paths.txt` guards the original's result
   files, ask the user to lift the entries you need; never edit the guard yourself.
   *Why:* known outcomes bias porting choices (e.g. tuning a metric until a ranking matches).
+- **Blind the outputs before producing them.** Every output that holds original values (paired
+  tables, original-value CSVs, side-by-side figures, the HTML report, and any grader's oracle /
+  results / summary, e.g. op_eval's `eval_summary.md` and `discrepancies.json`, which print paper
+  values next to port values) goes into `.claude/blind_paths.txt` as globs *before* the first
+  run; read only code-produced scalars (scores, counts, pass/fail) via a script. *Why:* a
+  grader's markdown summary showed paper values the agent then could not unsee.
 - **Divergence sources are catalogued first** (DEVIATIONS.md, written before any comparison):
   nondeterministic steps, original-code quirks kept for faithfulness, leakage, data versions.
   The report links to them; it does not discover them after the fact.
@@ -64,6 +70,11 @@ scripts from the result files**; nobody types or edits a value. Rerun it after e
 
 Map ids to the original's vocabulary in **one** dictionary in the collect step (methods,
 parameter sets, metrics); everything downstream uses the original's names.
+Keep method lists data-driven: figure filters, provenance image lists and prose take the
+methods from the figure definitions / id map / the run's `method_configs.yaml`, never from a
+hand-written list. After methods are added, check the outputs for unmapped ids (they appear
+raw, e.g. `method:paramset`) and the match counts per figure. *Why:* hard-coded lists went
+stale silently (new methods missing from figures, text still saying "not ported").
 
 ## Report sections, in this order
 1. Title, generation time, source folder; "all numbers are computed from the files under Provenance".

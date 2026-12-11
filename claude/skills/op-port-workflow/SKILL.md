@@ -112,6 +112,13 @@ pipeline, not once per method; finding them on one method is cheapest.
   test labels as classes, …): reproduce it through an extra optional input that the workflow
   passes only to components flagged in `info` (e.g. `info.uses_heldout_cells: true`), ⚠ in
   DEVIATIONS. *Why:* faithful, yet every other method stays leak-free and the leak is visible.
+- A method the original ran only on some datasets still runs on every dataset in OP: log it
+  (DEVIATIONS A) and drop the extra results when comparing with the paper.
+- Original bugs that change what a method sees (e.g. an id mapping that drops most genes): keep
+  them (`faithful`, ⚠), report the size of the effect on the test data (counts), and offer the
+  fix as a variant question at the check-in.
+- After every method added: rerun the local workflow and `check_controls.py`, then commit; note
+  build/test/run times in the usage log (they size the full run).
 
 ## Phase 4 — report and stop
 `notes/REPORT.md`: first "Possible decisions to make" (`decisions.py checkin`), then per
@@ -120,6 +127,18 @@ what the full run will need (datasets, hardware, time estimates), usage totals. 
 pointing to it. Stop; full data and full runs come later with the user.
 Later, after a full run and only when the user asks: compare with the paper's results in a
 script-rendered HTML report (skill `reproduction-report`); `REPORT.md` stays the port's status report.
+
+## Moving to another machine (hand-over)
+- One table per dataset in the notes: source (URL, record, sha256), local path and size, the
+  script that re-creates it, what must be copied because it can't be re-created.
+- Pack: notes (incl. `memory/`), the task repo as a git bundle (+ uncommitted diff), evaluation
+  scripts, `.claude/`, small result files the reports need (`score_uns.yaml`, `trace.txt`,
+  `report/`). Leave out what scripts re-create: downloads, test resources whose creation script
+  re-downloads its sources, `work/`, `target/`, images, venvs, clones of public repos (record
+  their commits).
+- Write the resume point (phase, next 3 steps, blockers) into `STATUS.md` before packing;
+  checksum the archives. On the new machine: unpack, re-link the memory folder, re-clone at
+  the recorded commits, rebuild images, `check_machine.sh`.
 
 ## Loop mode (self-paced `/loop`)
 - One iteration = read `STATUS.md` → do the next step (or a few small ones) → update `STATUS.md`

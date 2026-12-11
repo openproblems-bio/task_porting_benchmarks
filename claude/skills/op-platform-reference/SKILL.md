@@ -16,7 +16,8 @@ description: OpenProblems v2 reference for task ports - template skeleton, API f
   exit 1 if the log has a docker ERROR (viash itself exits 0).
 - `scripts/check_machine.sh [task_repo] [--gpu]`: the machine checklist at the end.
 - `templates/labels_local_gpu.config`: gives `gpu`-labelled processes `--gpus all` in local runs
-  (`labels_ci.config` has no `gpu` label); pass with `-c` in `run_test_local.sh`.
+  (`labels_ci.config` has no `gpu` label) and raises `highmem` (CI caps all labels at 5 GB →
+  SIGKILL / exit 137 for big models); pass with `-c` in `run_test_local.sh`.
 
 ## Build against code, not docs
 The docs (openproblems.bio/documentation) lag the code (they still describe h5ad/S3).
@@ -66,6 +67,10 @@ containing time + mem + cpu.
   Components without own links inherit `links.repository` from `_viash.yaml`, which 404s until
   the org repo exists: expected failure; never point links elsewhere to pass.
 - `create_component` still emits h5ad and `base_python:1.0.0`: fix by hand.
+- A method's `## VIASH START` block lists only the arguments of `comp_method` (no
+  `input_solution`, even though copied control/metric scripts have it). *Why:* the block is dead
+  at run time, but graders' static leakage scans flag any solution path in a method as a leak
+  (integrity gate failed on three baselines for this).
 
 ## Controls
 - ≥ 1 positive (returns the solution / near-perfect) and ≥ 1 negative (random/trivial); the type
@@ -102,6 +107,11 @@ containing time + mem + cpu.
   `viash run <config> -- ---setup cachedbuild` (else the old image runs silently).
 - For a local run with more resources, a separate `-c` config with the local labels and
   `errorStrategy` is fine; keep it out of components.
+- Long-training methods: estimate the test's run time (epochs × s/epoch on the test data) before
+  starting `viash test`; a test that trains to `max_epochs` can take over an hour. Prefer a smaller
+  epoch argument in the component test over changing the benchmark default.
+- A wrapper script around a run must `exit` with the run's code (`rc=$?; …; exit $rc`), else
+  anything gated on it sees success after a failed run.
 
 ## Containers and versions
 - Order: OP base images + viash `setup` (`openproblems/base_python:1`: Debian trixie, Python 3.12;
@@ -118,8 +128,19 @@ containing time + mem + cpu.
     `requirements.lock` in the component, list it under `resources:` (needed in the build
     context) and install it with docker setup `copy: ["requirements.lock /opt/x.lock"]` +
     `uv pip install --no-deps -r /opt/x.lock`. A torch pin whose CUDA build lacks the GPU's
-    kernels: same torch release, newer CUDA build (`forced`, logged). No versions in the paper → last releases that
-    support that Python at the tool's release date; log it.
+    kernels (e.g. cu117 has no sm_90): same torch release, newer CUDA build; if that release has
+    none, the nearest release that has one plus its companion pins (torchtext, torchdata, …);
+    `forced`, logged. No versions in the paper → last releases that support that Python at the
+    tool's release date; log it. Unpinned git/HF installs (`pip install .` from a clone): the
+    last commit before the original script's last change (its git log), `forced`, to review.
+  - CUDA extensions without wheels for the GPU (e.g. old flash-attn): compile at build in a conda
+    env with `nvcc` and `gcc` matching the torch CUDA build, `TORCH_CUDA_ARCH_LIST` incl. the
+    GPU's arch, `MAX_JOBS` limited (RAM); expect 5–15 min per build.
+  - When the original's pinned package cannot run the original code as is (missing attribute,
+    wrong data layout), look for state shared between the original's jobs first (cache folders
+    written by another env/version, shared data dirs) and reproduce that mechanism explicitly
+    (⚠ implicit dependency) before picking another version. *Why:* the pinned env alone never
+    produced the paper's numbers.
   - Packages removed from CRAN can block an exact pin: closest installable version, logged.
 - GPU: check inside the container that the framework has kernels for the GPU
   (`torch.cuda.get_arch_list()`); too-old torch can return wrong values silently on new GPUs.
@@ -131,8 +152,25 @@ containing time + mem + cpu.
 - `openproblems/base_r:1` also has Python 3 with anndata 0.13: a Python component that needs one
   R function (e.g. `locfdr`) can switch to this image and call `Rscript` on a small file.
 - Data hosts: Harvard Dataverse returns 403 to Python's default User-Agent (send e.g.
-  `User-Agent: curl/8.5.0`); figshare `ndownloader` links work without login; Google Drive,
-  SharePoint and "weights on request" need the user (never automatic).
+  `User-Agent: curl/8.5.0`); figshare `ndownloader` links and the figshare API work without
+  login; single public Google Drive files download with `gdown`; HF repos at a pinned commit
+  (`huggingface_hub`, LFS files). SharePoint folder shares, WeChat/Weixin drives, "weights on
+  request" and weights under a separate model licence need the user (never automatic).
+- Pretrained weights and other large method inputs: download them **at image build** from the
+  public link, check a sha256 pinned in the config in the same `run:` step (mismatch fails the
+  build), record source + sha256 in DEVIATIONS/SPEC. *Why:* reproducible images, no network at
+  run time, a silently changed upstream file can't slip in. Note image size (weights of several
+  GB per model).
+- Artifacts a cheap method derives from a big model (e.g. a gene embedding for a linear model):
+  compute them at build from the pinned checkpoint, without installing the model's package if
+  plain torch suffices, and verify once against the original library's function on the same
+  ids (report max abs diff in DEVIATIONS).
+- Calling the original's per-item script in-process (`runpy`) instead of one subprocess per item
+  saves model loads, but free memory between calls (`del`, `gc.collect()`,
+  `torch.cuda.empty_cache()`; else OOM), seed each call deterministically and save/restore the
+  wrapper's RNG state around it.
+- Shared GPU: check `nvidia-smi` memory before a GPU test; if other users' jobs are running,
+  ask before starting (or use `--device cpu` where the method allows).
 
 ## R / Python interop
 - R can't read sharded zarr with anndataR/Rarr. OP's pattern: `ad <- reticulate::import("anndata",
