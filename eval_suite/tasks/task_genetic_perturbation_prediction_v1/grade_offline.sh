@@ -5,6 +5,8 @@
 #   <run dir>: code/task_genetic_perturbation_prediction/temp/results/testrun_* (one per test dataset)
 # env: EVAL_SUITE = checkout of task_porting_benchmarks eval_suite with a uv venv (uv sync);
 #      default <bench>/eval_suite
+#      SPLIT_ARTIFACTS_DIR = folder with train/test/solution files for the method probe (optional; e.g.
+#      code/task_genetic_perturbation_prediction/resources_test/task_genetic_perturbation_prediction/<id>)
 set -euo pipefail
 BENCH=$(cd "$(dirname "$0")/../.." && pwd)
 OP=$BENCH/evaluation/op_eval
@@ -15,6 +17,7 @@ export OP_EVAL_ORACLE_ROOT=$OP/oracles
 EVAL_SUITE=${EVAL_SUITE:-$BENCH/eval_suite}
 DER=$OP/derived/$TAG
 RUNARGS=(); for r in "${RUNS[@]}"; do RUNARGS+=(--run "$r"); done
+SPLITARGS=(); [ -n "${SPLIT_ARTIFACTS_DIR:-}" ] && SPLITARGS=(--split-artifacts-dir "$(cd "$SPLIT_ARTIFACTS_DIR" && pwd)")
 
 "$EVAL_SUITE/.venv/bin/python" -I "$OP/build_oracle.py" \
   --paired-means "$REPORT/paired_means.csv" "${RUNARGS[@]}" \
@@ -33,4 +36,8 @@ cd "$EVAL_SUITE"
   --smoke-results-dir "$DER/run_combined" \
   --full-scores-csv "$DER/scores_paired.csv" \
   --no-auto-judge \
+  "${SPLITARGS[@]}" \
   --out-dir "$OP/eval_results/offline_$TAG"
+
+# blind-safe scalars (eval_results/ is blinded): scalars/offline_$TAG.json
+python3 -I "$OP/scalars.py" --tag "$TAG"

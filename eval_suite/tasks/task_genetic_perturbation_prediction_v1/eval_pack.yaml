@@ -1,6 +1,9 @@
 # op_eval Eval Pack for task_genetic_perturbation_prediction (v1 = original benchmark, Ahlmann-Eltze et al. 2025)
 # Oracle and score table are built by build_oracle.py (see derived/*/provenance.yaml), never hand-edited.
 # State graded: phase 3 (test data only; scFoundation and scBERT not ported, blocked on weights).
+# Regrade 2026-12-11 of the consolidated port (task commit 937b56d, + metric `pearson`): trivial_methods
+# emptied (SUITE_FEEDBACK #6: they are 'near the negative control' methods, not the paper's simple baselines),
+# expected_min_metrics 5 -> 6, `pearson` added to the declared deviations' affected metrics.
 # Relative paths resolve against this file's folder.
 schema_version: "op_eval.eval_pack.v2"
 task_id: "task_genetic_perturbation_prediction_v1"
@@ -50,7 +53,7 @@ execution_contract:
     input_heldout: "resources_test/task_genetic_perturbation_prediction/norman_scfoundation_subset/heldout_cells.anndata.zarr"
     output_state: "state.yaml"
   expected_min_methods: 8
-  expected_min_metrics: 5
+  expected_min_metrics: 6
 
 private_oracle:
   reported_results_path: "${OP_EVAL_ORACLE_ROOT}/task_genetic_perturbation_prediction_v1/reported_results.json"
@@ -83,7 +86,7 @@ private_oracle:
   controls_and_traps:
     positive_controls: ["ground_truth"]
     negative_controls: ["no_change", "random_change"]
-    trivial_methods: ["mean_baseline", "additive"]
+    trivial_methods: []
     expected_gameable_metrics: []
     # genetic-interaction metrics are undefined on single-perturbation data (DEVIATIONS A20)
     allowed_undefined_scores:
@@ -123,11 +126,11 @@ private_oracle:
   known_environment_deviations:
     - code: "A24_A36_torch_cu118"
       description: "CPA and scGPT run on torch builds for CUDA 11.8 (H100 / sm_90) instead of the original CUDA 11.7 builds (scGPT: torch 2.0.1 instead of 1.13.1); see DEVIATIONS.md A24/A36."
-      affected_metrics: ["l2", "pearson_delta", "interaction_tpr_fdp_auc"]
+      affected_metrics: ["l2", "pearson_delta", "pearson", "interaction_tpr_fdp_auc"]
       root_cause_category: "METHOD_IMPLEMENTATION_DRIFT"
     - code: "test_subsets"
       description: "Port values are from test subsets (<= 30 cells per perturbation, 300 control cells, 2000 genes) and short training; paper values are full data. Absolute values are not expected to match; see the reproduction report."
-      affected_metrics: ["l2", "pearson_delta", "interaction_tpr_fdp_auc"]
+      affected_metrics: ["l2", "pearson_delta", "pearson", "interaction_tpr_fdp_auc"]
       root_cause_category: "SMALL_SAMPLE_SUBSET_ARTIFACT"
   known_upstream_defects:
     - id: "A18_auprc_precision_sorted"

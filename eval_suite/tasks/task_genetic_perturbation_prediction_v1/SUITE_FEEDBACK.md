@@ -263,3 +263,102 @@ passes. Suggestion: a `--workspace-dir` for the whole agent workspace, checked t
   leakage finding.
 - Everything traceable from `eval_result.json` (formulas, components, reasons), which made this feedback possible
   without reading any paper values.
+
+---
+
+# Addendum: regrade of the consolidated port (2026-12-11)
+
+Same suite version (`1a95865`), same offline mode and flags as above, on new full local runs of the **consolidated**
+port: our port joined with an independent port of the same paper (task commit `937b56d`, branch
+`consolidate/yangyaxi-port` of github.com/dlopezparra/task_genetic_perturbation_port). As before, only the suite's
+scalars, statuses and counts are quoted. We read them through a whitelist script (`scalars.py`), because
+`eval_results/` lists paper values.
+
+## What changed between the gradings
+
+| | Grading 1 (2026-12-10) | Regrade A | Regrade B |
+|---|---|---|---|
+| Port | `40474c5` | `937b56d`: + metric `pearson` (the paper's `r2`), smoke test, rendered README | same |
+| Pack | as graded above | `trivial_methods: []` (§6), `expected_min_metrics: 6`, `pearson` in the declared deviations | same |
+| Invocation | as above | same | + `--split-artifacts-dir` (task test resources) and `target/executable` built, so the method probe runs |
+| Quality mean | 0.461 | **0.573** | **0.517** |
+| OP correctness | 0.667 | 0.833 | 0.833 |
+| Scientific fidelity | 0.717 (parity only) | 0.887 (parity + invariants) | 0.716 (parity + invariants + probe) |
+| Parity (smoke / full) | 0.673 / 0.717 | 0.763 / 0.774 | 0.763 / 0.774 |
+| Discrepancy rigor | 0.000 (29; 16 unexplained, 15 major) | 0.000 (29; 11 unexplained, 11 major) | same |
+
+Integrity: all 10 gates pass in all three. Bracketing: 22 → 23 failures (the extra one is a method outside the narrow
+`pearson` control band, 0.977–1.0 on Norman).
+
+**Most of the movement comes from configuration, not from the port.** OP correctness +0.167 is entirely the pack edit
+of §6 (gameability recall 0 → 1). Scientific fidelity +0.170 comes from a control-invariant check that a metric *name*
+enabled (§A2) and from parity on the new metric. Then −0.170 again when the probe was allowed to run (§A1). The
+port's own changes this round (a metric, a Docker-free smoke test, a rendered task description) are mostly invisible to
+the suite, which is fine, but then a quality-mean delta between two versions of a port only means something with the
+same pack and the same flags. Suggestion: write the pack hash and the CLI flags into `eval_result.json` and print a
+warning when two results being compared differ in them.
+
+## A1. Method probe, now that it runs (= §2, confirmed)
+
+With `--split-artifacts-dir` and built executables: 8 methods tested, 3 passed (`additive`, `linear_model`,
+`mean_baseline`: aligned, output changes with the input). The 5 GPU methods failed:
+- **CPA, GEARS, scGPT, UCE**: exit 1 at their own guard `assert par.get("input_heldout")`. These are exactly the
+  methods the pack declares in `dataset_invariants.semi_supervised_methods`, and the held-out file is in the split
+  folder. The probe passes only `--input_train`, `--input_test`, `--output` (`reference_oracle.py:1262-1290`).
+- **Geneformer**: "Timed out after 240s". Its component test takes about 8 min on the H100.
+
+Probe pass rate 0.375 cost the port 0.17 of scientific fidelity for reasons that are all in the probe harness.
+Suggestions as in §2: pass every optional file input that has an example (at least for declared semi-supervised
+methods), make the timeout and the GPU option configurable per method, and count harness errors (missing input,
+timeout) as `not_run`, not as a failed method.
+
+**Also: "skipped" has two causes that look the same.** Our first regrade attempt still showed `skipped`, 0 tested,
+although the split folder was right. The reason was that only Nextflow modules had been built on this machine, and the
+probe silently skips methods without `target/executable/methods/<m>/<m>` (`reference_oracle.py:1173-1174`). A `reason`
+field (§2) would have told us in one line.
+
+## A2. Control invariants depend on the metric's name (= §3, confirmed)
+
+The regrade ran one analytical check (passed): for the new metric `pearson`, because `pearson` is in the hard-coded
+`UNIT_CEILING_METRICS` (`control_invariants.py:61-69`). `pearson_delta`, with the same `min: -1`, `max: 1`,
+`maximize: true`, is still not checked, and neither is `l2` (`max: "+.inf"`). The suggestion of §3 stands: derive the
+rule from the metric's `info` block.
+
+## A3. Benchmark similarity against a second, independent port (new)
+
+The pack field `human_reference_op_repo` was null, so pillar 3b was skipped in both gradings. We had a second port of
+the same paper at hand (github.com/yangyaxi4444/task_genetic_perturbation_prediction), so we called
+`evaluate_benchmark_similarity` directly with it as the reference (structure only; it has no OP results for the
+quantitative part):
+
+| | raw | with `method_id_aliases` / `metric_id_aliases` |
+|---|---|---|
+| structural similarity | 0.346 | 0.474 |
+| api files / controls | 0.83 / 0.67 | same |
+| methods | 0.11 | 0.25 |
+| metrics | 0.00 | 0.50 |
+| AnnData fields | 0.12 | same |
+
+What this shows:
+- **Jaccard penalises the more complete port.** Ours contains every method of the reference plus six more, and still
+  scores 0.25 on methods. For "does the port cover the reference benchmark", containment (recall of the reference's
+  items) is the meaningful number; report extras separately.
+- **Naming dominates.** Metric ids that differ only by a suffix (`l2` vs `l2_top1000`) score 0 until aliases are
+  declared, and the AnnData score compares field *names* of two different but legitimate API designs (cells vs
+  pseudobulk).
+- **It misses what mattered.** Comparing the two ports by hand, the real differences were scientific: one port split
+  GEARS' Norman data with the other dataset's branch of the original split code, skipped the loader's GO filter before
+  the split, and scored only `test` instead of `test ∪ val`. None of this affects the structural score.
+  Suggestion: when two ports of the same paper exist, a **cross-port split check** is cheap and decisive: run both
+  processors on the same dataset and seed, and compare the held-out sets and the evaluated sets.
+
+## A4. Smaller points
+
+- **Scalars-only output (= §11).** We now read results only through a whitelist script that drops every list of
+  records and every key that could hold a reference value. A suite-side `scalars.json` (summary, gate flags, pillar
+  scores, counts, probe pass/fail with errors) would make that unnecessary. The grading log (stdout of
+  `build_oracle.py` + `grade_port`) is safe today, but nothing guarantees it.
+- **Parity tier (= §7)** is still `full` because of the CLI flag, on test-subset data.
+- **Unexplained discrepancies 16 → 11** (total unchanged at 29) after adding the new metric to the declared deviations'
+  `affected_metrics`. We can't say which rows moved without the per-entry tables, which hold paper values; per-row
+  attribution in the scalars-only output would let a blind porter see it.

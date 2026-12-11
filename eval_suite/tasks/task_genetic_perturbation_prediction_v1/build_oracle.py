@@ -51,7 +51,7 @@ METHOD = {
     "scfoundation": "scfoundation",
     "scbert": "scbert",
 }
-METRIC = {"l2": "l2", "pearson_delta": "pearson_delta", "tpr_fdp_auc": "interaction_tpr_fdp_auc"}
+METRIC = {"l2": "l2", "pearson_delta": "pearson_delta", "pearson": "pearson", "tpr_fdp_auc": "interaction_tpr_fdp_auc"}
 MINIMIZE = {"l2"}
 
 
