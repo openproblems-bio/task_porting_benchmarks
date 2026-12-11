@@ -1,0 +1,13 @@
+# Claude Code runtime state (session locks contain session ids / machine hashes)
+claude/scheduled_tasks.lock
+
+# Python caches and environments
+__pycache__/
+*.py[cod]
+.venv/
+
+# Stray patch files at the top level (export patches belong outside the repo)
+/*.patch
+
+# OS metadata
+.DS_Store
