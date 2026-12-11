@@ -50,6 +50,13 @@ The ground truth (GT) is where a port most often goes silently wrong. "Is the GT
   script that runs the original split code on the same input and compares held-out sets and
   labels (exit 1 on any difference). *Why:* a different held-out set makes every per-item
   comparison with the paper impossible, without any error.
+- Run that verification on the **real source file**, not only on synthetic data: synthetic data
+  has nothing the loader would drop and fits whichever branch you wrote. If the original's split
+  code branches per dataset, port every branch and select it by dataset. Take the **evaluated
+  set** from the analysis code (e.g. `filter(train != "train")` = test ∪ val), not from the name
+  of a split. *Why:* an independent port of the same paper checked its split on synthetic data
+  only; on real data it used another dataset's branch, skipped the loader's filter and scored
+  only `test` (half of the evaluated items). Nothing raised an error.
 
 ## 4. The pre-run dataset check (small and meaningful; `scripts/checklib.py`)
 - One PASS/WARN/FAIL line per check, **grouped by the component that would break** (processor,
@@ -73,6 +80,10 @@ Reads `score_uns.yaml` of a finished run; control type from the control's summar
 - FAIL: a control is null while methods have values; positive not better than every negative.
 - WARN: relative gap < 0.1; all values null (metric not applicable to that dataset).
 - Info: methods outside the control range.
+- A metric dominated by structure all items share (e.g. Pearson on raw expression, where no
+  change already scores ~0.98) gives a tiny control gap (WARN). Keep it if the original reports
+  it, label it "reference only" in its description, and note that OP's control scaling magnifies
+  its small raw differences.
 A FAIL is first a question about the metric: cross-check the metric against the original code on
 the same inputs. If the port matches the original, the quirk is the original's: keep it in
 automatic mode (⚠, `faithful`), raise it at the check-in.

@@ -62,6 +62,8 @@ notes/
 *Why:* a loop resumes from files, not from conversation context. One place per kind of fact.
 
 ## Phase 0 — intake
+- First ask the user whether someone else is porting (or has ported) the same paper, and search
+  (`gh search repos "<paper keyword>" task_`). If yes, see "Parallel ports" below before building.
 - Load `paper-intake`; interactive: ask all questions in **one** round; automatic: answer them
   with the automatic defaults there. Record everything in `DECISIONS.md` (`decisions.py add`).
 - Fill `.claude/blind_paths.txt` with the original repo's result/figure/source-data folders right
@@ -173,6 +175,18 @@ cache write / cache read / output), subagent tokens and time; plus a table of ma
 (builds, runs) with times. Tokens: run `python3 .claude/skills/op-port-workflow/scripts/usage_from_transcript.py`
 (sums `message.usage` of the project's session transcripts, deduplicated by message id). Update at
 milestones (end of each phase), not every step.
+
+## Parallel ports of the same paper
+- Compare before merging anything, in this order: data source file, filters before the split,
+  split branch per dataset, evaluated set, whether the API can feed every paper method, which
+  methods and metrics run, execution evidence (viash test, Nextflow run), blindness.
+- Choose the base by fidelity and API capacity, not by size. Take over the other port's useful
+  parts (description, extra metrics, quick tests) with credit; drop duplicates; map its deviation
+  IDs to yours in `notes/COMPARISON_<who>.md`; past comparisons: `.claude/port_comparisons/`.
+- Clone the other port **outside** the project, and don't open its paper-comparison outputs
+  (`results/`, `paper_vs_*`): they hold the paper's values and the blind hook doesn't cover them.
+- Adding the other porter to `_viash.yaml` authors, choosing the org repo and archiving the other
+  repo are agreed with that porter: outward-facing, never automatic.
 
 ## Repo and authors
 - Task repo (`new_port.sh --task`): copy `openproblems-bio/task_template` without history,

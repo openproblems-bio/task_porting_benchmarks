@@ -37,6 +37,10 @@ the same problem and cite it.
   `comp_*.yaml` = component interfaces. Template flow: common_dataset → processor →
   train/test/solution → method → prediction → metric → score.json. Tasks may redefine the files.
 - Field names must match `^[a-zA-Z_][a-zA-Z0-9_]*$`.
+- `README.md` is generated: write the task description in `_viash.yaml` `description` (markdown,
+  tables work; the schema has no `motivation` key) and render with `scripts/create_readme.sh`
+  (OP `render_readme`, Docker; delete the `README.qmd` it leaves). A hand-written README is
+  overwritten; the template's README must not survive to phase 4.
 
 ## Datasets and processor
 - OP loaders (`openproblems-bio/datasets`) produce `file_raw` (CELLxGENE obs, filtered cells).
@@ -44,6 +48,10 @@ the same problem and cite it.
 - Processor named `process_dataset`, using `common/helper_functions/subset_h5ad_by_format.py`, so
   only declared slots reach each output (optional slots that are absent are skipped).
 - `process_datasets` validates with `validation/check_dataset_with_schema`.
+- Method input must be able to feed **every** method of the paper: deep-learning models need
+  cells (and raw counts where they exist). A pseudobulk-only training file is simpler but blocks
+  them; give cells and let baselines pseudobulk in a shared helper. *Why:* a parallel port with
+  pseudobulk input could only ever run the baselines.
 
 ## Methods
 Required: `__merge__`, name (`^[a-z_][a-z0-9_]*$`, ≤ 50), label, summary (keep 15–180 chars: schema
@@ -103,6 +111,16 @@ containing time + mem + cpu.
 - Nextflow ≥ 25: its strict parser rejects viash configs; the template's `run_test_local.sh`
   exports `NXF_SYNTAX_PARSER=v1` (26.10.7 works with it). Alternative: pin `NXF_VER=24.04.3`.
 - Don't edit a script that a running workflow uses.
+- Docker-free smoke test (`scripts/smoke_test.py`) next to the real test subsets: generate a toy
+  dataset in the common-dataset format, exec each CPU component's `script.py` in-process with its
+  VIASH START defaults plus overridden paths (cwd = repo root; insert `par.update(...)` before
+  `## VIASH END`), check invariants (split vs the original code, file layouts, ground truth
+  perfect, no change as documented). Under a minute, no images. It does not replace `viash test`
+  on real subsets (symbol lookups, GPU methods). An R step (e.g. locfdr) can install into a
+  gitignored library via `R_LIBS`.
+- On a new machine `target/nextflow` is missing: `viash ns build --runner nextflow` (no setup)
+  generates all modules; the workflow includes every module even when `--methods_include` runs
+  only a few.
 - `viash run <config>` uses the existing `:dev` image; after changing `setup`, rebuild with
   `viash run <config> -- ---setup cachedbuild` (else the old image runs silently).
 - For a local run with more resources, a separate `-c` config with the local labels and
