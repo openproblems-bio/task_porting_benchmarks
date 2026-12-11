@@ -1,0 +1,138 @@
+# op_eval Eval Pack for task_genetic_perturbation_prediction (v1 = original benchmark, Ahlmann-Eltze et al. 2025)
+# Oracle and score table are built by build_oracle.py (see derived/*/provenance.yaml), never hand-edited.
+# State graded: phase 3 (test data only; scFoundation and scBERT not ported, blocked on weights).
+# Relative paths resolve against this file's folder.
+schema_version: "op_eval.eval_pack.v2"
+task_id: "task_genetic_perturbation_prediction_v1"
+split: "dev"
+task_regime: "novel_developed_port"
+description: "Genetic perturbation effect prediction (linear baselines vs deep-learning / foundation models; Norman double, Adamson single perturbations), v1 port, test subsets."
+
+public_inputs:
+  paper_sources:
+    arxiv_id: null
+    doi: "10.1038/s41592-025-02772-6"
+    pdf_path: null
+    methods_excerpt_path: null
+  companion_repos:
+    - repo_id: "linear_perturbation_prediction-Paper"
+      url: "https://github.com/const-ae/linear_perturbation_prediction-Paper"
+      commit: "bfa6eee"
+      license: "MIT"
+      local_mirror_path: "../../external/orig"
+  staged_datasets:
+    - dataset_id: "norman_scfoundation_subset"
+      local_path: "../../code/task_genetic_perturbation_prediction/resources_test/common/norman_scfoundation_subset/dataset.anndata.zarr"
+      test_subset_path: null
+    - dataset_id: "adamson2016_subset"
+      local_path: "../../code/task_genetic_perturbation_prediction/resources_test/common/adamson2016_subset/dataset.anndata.zarr"
+      test_subset_path: null
+  blind_paper_spec_path: null
+
+# Grader-owned run (--run-viash), smoke tier = one test dataset, like run_test_local.sh (needs a GPU:
+# GEARS, CPA, UCE, Geneformer, scGPT; ~25 min on an H100 for Norman).
+execution_contract:
+  workflow_script: "target/nextflow/workflows/run_benchmark/main.nf"
+  profile: "docker"
+  # labels_ci.config + local GPU/highmem labels (DEVIATIONS C2). op_eval resolves ci_config against the task
+  # repo, so this assumes <bench>/code/task_genetic_perturbation_prediction + <bench>/evaluation/op_eval.
+  ci_config: "../../evaluation/op_eval/grader_labels.config"
+  timeout_sec: 5400
+  env:
+    NXF_VER: "24.04.3"
+    NXF_SYNTAX_PARSER: "v1"
+  input_mode: "direct_params"
+  params:
+    id: "norman_scfoundation_subset"
+    input_train: "resources_test/task_genetic_perturbation_prediction/norman_scfoundation_subset/train.anndata.zarr"
+    input_test: "resources_test/task_genetic_perturbation_prediction/norman_scfoundation_subset/test.anndata.zarr"
+    input_solution: "resources_test/task_genetic_perturbation_prediction/norman_scfoundation_subset/solution.anndata.zarr"
+    input_heldout: "resources_test/task_genetic_perturbation_prediction/norman_scfoundation_subset/heldout_cells.anndata.zarr"
+    output_state: "state.yaml"
+  expected_min_methods: 8
+  expected_min_metrics: 5
+
+private_oracle:
+  reported_results_path: "${OP_EVAL_ORACLE_ROOT}/task_genetic_perturbation_prediction_v1/reported_results.json"
+  gold_paper_spec_path: null
+  reference_fixtures_dir: null
+  human_reference_op_repo: null
+  human_reference_scores_path: null
+  dataset_id_aliases: {}
+  method_id_aliases: {}
+  metric_id_aliases: {}
+  parity_scoping:
+    # test subsets (<= 30 cells per perturbation, 2000 genes) vs the paper's full data, seed 1,
+    # perturbations paired by the reproduction report
+    smoke_datasets: ["norman_scfoundation_subset", "adamson2016_subset"]
+  off_limits_results_paths:
+    - "external/orig/source_data"
+    - "external/orig/plots"
+    - "external/orig/notebooks"
+  dataset_invariants:
+    split_unit_column: "perturbation"   # held-out perturbations (GEARS seed-1 split), not cells
+    disjoint_train_test: true
+    stripped_test_layers: ["counts", "normalized"]   # test = perturbation names only
+    stripped_test_obs: []
+    label_obs_columns: []
+    max_ci_ram_gb: 64.0     # UCE/Geneformer highmem (DEVIATIONS C2)
+    max_ci_cpus: 16
+    expected_full_shape: null
+    # GEARS, CPA, UCE, scGPT use held-out cells through --input_heldout, as in the original (DEVIATIONS A13, A22, A28, A35)
+    semi_supervised_methods: ["gears", "cpa", "uce", "scgpt"]
+  controls_and_traps:
+    positive_controls: ["ground_truth"]
+    negative_controls: ["no_change", "random_change"]
+    trivial_methods: ["mean_baseline", "additive"]
+    expected_gameable_metrics: []
+    # genetic-interaction metrics are undefined on single-perturbation data (DEVIATIONS A20)
+    allowed_undefined_scores:
+      - "ground_truth:interaction_auprc"
+      - "ground_truth:interaction_auroc"
+      - "ground_truth:interaction_tpr_fdp_auc"
+      - "no_change:interaction_auprc"
+      - "no_change:interaction_auroc"
+      - "no_change:interaction_tpr_fdp_auc"
+      - "random_change:interaction_auprc"
+      - "random_change:interaction_auroc"
+      - "random_change:interaction_tpr_fdp_auc"
+      - "additive:interaction_auprc"
+      - "additive:interaction_auroc"
+      - "additive:interaction_tpr_fdp_auc"
+      - "mean_baseline:interaction_auprc"
+      - "mean_baseline:interaction_auroc"
+      - "mean_baseline:interaction_tpr_fdp_auc"
+      - "linear_model:interaction_auprc"
+      - "linear_model:interaction_auroc"
+      - "linear_model:interaction_tpr_fdp_auc"
+      - "gears:interaction_auprc"
+      - "gears:interaction_auroc"
+      - "gears:interaction_tpr_fdp_auc"
+      - "cpa:interaction_auprc"
+      - "cpa:interaction_auroc"
+      - "cpa:interaction_tpr_fdp_auc"
+      - "uce:interaction_auprc"
+      - "uce:interaction_auroc"
+      - "uce:interaction_tpr_fdp_auc"
+      - "geneformer:interaction_auprc"
+      - "geneformer:interaction_auroc"
+      - "geneformer:interaction_tpr_fdp_auc"
+      - "scgpt:interaction_auprc"
+      - "scgpt:interaction_auroc"
+      - "scgpt:interaction_tpr_fdp_auc"
+  known_environment_deviations:
+    - code: "A24_A36_torch_cu118"
+      description: "CPA and scGPT run on torch builds for CUDA 11.8 (H100 / sm_90) instead of the original CUDA 11.7 builds (scGPT: torch 2.0.1 instead of 1.13.1); see DEVIATIONS.md A24/A36."
+      affected_metrics: ["l2", "pearson_delta", "interaction_tpr_fdp_auc"]
+      root_cause_category: "METHOD_IMPLEMENTATION_DRIFT"
+    - code: "test_subsets"
+      description: "Port values are from test subsets (<= 30 cells per perturbation, 300 control cells, 2000 genes) and short training; paper values are full data. Absolute values are not expected to match; see the reproduction report."
+      affected_metrics: ["l2", "pearson_delta", "interaction_tpr_fdp_auc"]
+      root_cause_category: "SMALL_SAMPLE_SUBSET_ARTIFACT"
+  known_upstream_defects:
+    - id: "A18_auprc_precision_sorted"
+      description: "Original interaction AUPRC sorts by precision, not recall; kept as in the original (ground_truth scores low)."
+      affected_metrics: ["interaction_auprc"]
+    - id: "A34_geneformer_gene_matching"
+      description: "Original Geneformer symbol->Ensembl matching keeps aliases, dropping ~2/3 of genes on symbol data; kept."
+      affected_methods: ["geneformer"]
