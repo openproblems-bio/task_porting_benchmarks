@@ -182,7 +182,7 @@ milestones (end of each phase), not every step.
   methods and metrics run, execution evidence (viash test, Nextflow run), blindness.
 - Choose the base by fidelity and API capacity, not by size. Take over the other port's useful
   parts (description, extra metrics, quick tests) with credit; drop duplicates; map its deviation
-  IDs to yours in `notes/COMPARISON_<who>.md`; past comparisons: `.claude/port_comparisons/`.
+  IDs to yours in `notes/COMPARISON_<who>.md`; worked example: `references/port_comparison_genetic_perturbation_2026-12-11.md`.
 - Clone the other port **outside** the project, and don't open its paper-comparison outputs
   (`results/`, `paper_vs_*`): they hold the paper's values and the blind hook doesn't cover them.
 - Adding the other porter to `_viash.yaml` authors, choosing the org repo and archiving the other
